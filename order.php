@@ -5,21 +5,20 @@ if (!isset($_SESSION["user_id"])) {
     exit;
 }
 
-require_once "includes/db.php";
+require_once "INCLUDES/db.php";
 
 // Обработка на заявка
-if ($_SERVER["REQUEST_METHOD"] === "POST" && !empty($_POST["items"])) {
-    $user_id = $_SESSION["user_id"];
-    $conn->query("INSERT INTO orders () VALUES ()");
+$items = array_filter(array_map("intval", (array)($_POST["items"] ?? [])), fn($qty) => $qty > 0);
+
+if ($items) {
+    $conn->begin_transaction();
+    $conn->query("INSERT INTO orders (items) VALUES ('')"); // the dishes are stored in order_items
     $order_id = $conn->insert_id;
 
-    foreach ($_POST["items"] as $menu_id => $qty) {
-        if ((int)$qty > 0) {
-            $stmt = $conn->prepare("INSERT INTO order_items (order_id, menu_item_id, quantity) VALUES (?, ?, ?)");
-            $stmt->bind_param("iii", $order_id, $menu_id, $qty);
-            $stmt->execute();
-        }
+    foreach ($items as $menu_id => $qty) {
+        $conn->execute_query("INSERT INTO order_items (order_id, menu_item_id, quantity) VALUES (?, ?, ?)", [$order_id, $menu_id, $qty]);
     }
+    $conn->commit();
 
     $success = true;
 }
@@ -36,7 +35,7 @@ $menu = $conn->query("SELECT * FROM menu_items");
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="CSS/style.css">
 </head>
 <body class="bg-light" style="font-family: 'Inter', sans-serif;">
 
@@ -53,6 +52,7 @@ $menu = $conn->query("SELECT * FROM menu_items");
     <?php endif; ?>
 
     <form method="post">
+        <?= csrf_field() ?>
         <div class="row g-4">
             <?php while ($item = $menu->fetch_assoc()): ?>
                 <div class="col-md-4">

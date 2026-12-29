@@ -1,12 +1,18 @@
 <?php
-$host = "localhost";
-$db = "vzone";
-$user = "root";
-$pass = "";
+require_once __DIR__ . "/functions.php";
 
-$conn = new mysqli($host, $user, $pass, $db);
+$host = getenv("DB_HOST") ?: "localhost";
+$db = getenv("DB_NAME") ?: "vzone";
+$user = getenv("DB_USER") ?: "root";
+$pass = getenv("DB_PASS") ?: "";
+$port = (int)(getenv("DB_PORT") ?: 3306);
 
-if ($conn->connect_error) {
-    die("Error with db connection". $conn->connect_error);
+try {
+    $conn = new mysqli($host, $user, $pass, $db, $port);
+    $conn->set_charset("utf8mb4");
+} catch (mysqli_sql_exception $e) {
+    error_log("Database connection failed: " . $e->getMessage());
+    http_response_code(500);
+    exit("Няма връзка с базата данни.");
 }
 ?>

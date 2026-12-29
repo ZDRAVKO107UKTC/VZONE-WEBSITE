@@ -27,6 +27,7 @@ CREATE TABLE orders (
     id INT AUTO_INCREMENT PRIMARY KEY,
     items TEXT NOT NULL,
     status VARCHAR(20) DEFAULT 'pending',
+    marked_by VARCHAR(50),
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -48,4 +49,3 @@ CREATE TABLE messages (
     message TEXT NOT NULL,
     sent_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
-menu_items

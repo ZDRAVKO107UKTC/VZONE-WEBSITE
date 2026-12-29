@@ -5,7 +5,7 @@ if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] !== 'admin' && $_SESSION[
     exit;
 }
 
-require_once "../includes/db.php";
+require_once "../INCLUDES/db.php";
 
 $id = $_GET["id"] ?? null;
 if (!$id || !is_numeric($id)) {
@@ -35,45 +35,21 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // Handle image upload if new image is provided
     if (!empty($_FILES['image']['name'])) {
-        $image = $_FILES['image'];
-        $imageName = $image['name'];
-        $imageTmp = $image['tmp_name'];
-        $imageSize = $image['size'];
-        $imageError = $image['error'];
-
-        $ext = strtolower(pathinfo($imageName, PATHINFO_EXTENSION));
-        $allowed = ['jpg', 'jpeg', 'png', 'gif'];
-
-        if (in_array($ext, $allowed)) {
-            if ($imageError === 0) {
-                if ($imageSize < 5 * 1024 * 1024) {
-                    $newImageName = uniqid('', true) . '.' . $ext;
-                    $destination = 'uploads/' . $newImageName;
-                    move_uploaded_file($imageTmp, $destination);
-
-                    // Delete old image if exists
-                    if (!empty($item['image']) && file_exists("uploads/" . $item['image'])) {
-                        unlink("uploads/" . $item['image']);
-                    }
-
-                    $new_image = $newImageName;
-                } else {
-                    echo "Снимката е твърде голяма!";
-                    exit;
-                }
-            } else {
-                echo "Грешка при качване на снимка!";
-                exit;
-            }
-        } else {
-            echo "Невалиден файлов формат!";
+        $new_image = save_image($_FILES['image']);
+        if (!$new_image) {
+            echo "Позволени са само JPG, PNG, JPEG и GIF до 5 MB!";
             exit;
+        }
+
+        // Delete old image if exists
+        if (!empty($item['image']) && file_exists("uploads/" . $item['image'])) {
+            unlink("uploads/" . $item['image']);
         }
     }
 
     // Update the item
     $stmt = $conn->prepare("UPDATE menu_items SET name=?, description=?, price=?, is_new=?, is_featured=?, image=? WHERE id=?");
-    $stmt->bind_param("ssdiiis", $name, $desc, $price, $is_new, $is_featured, $new_image, $id);
+    $stmt->bind_param("ssdiisi", $name, $desc, $price, $is_new, $is_featured, $new_image, $id);
 
     $stmt->execute();
 
@@ -89,7 +65,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <meta charset="UTF-8">
     <title>Редакция на ястие</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../CSS/style.css">
 </head>
 <body class="bg-light" style="font-family: 'Inter', sans-serif;">
 
@@ -97,6 +73,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <h2 class="mb-4">Редакция на ястие</h2>
 
     <form method="post" enctype="multipart/form-data" class="bg-white p-4 shadow-sm rounded">
+        <?= csrf_field() ?>
         <div class="mb-3">
             <label for="name" class="form-label">Име</label>
             <input type="text" name="name" id="name" class="form-control" value="<?= htmlspecialchars($item['name']) ?>" required>

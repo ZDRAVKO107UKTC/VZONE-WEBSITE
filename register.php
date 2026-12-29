@@ -1,6 +1,6 @@
 <?php
-require_once "INCLUDES/db.php";
 session_start();
+require_once "INCLUDES/db.php";
 
 $success = false;
 $message = "";
@@ -63,7 +63,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <title>Регистрация - V-Zone</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="CSS/style.css">
 </head>
 <body class="bg-light d-flex align-items-center" style="height: 100vh; font-family: 'Inter', sans-serif;">
 
@@ -78,6 +78,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <?php endif; ?>
 
                 <form method="post" novalidate>
+                    <?= csrf_field() ?>
                     <div class="mb-3">
                         <label for="username" class="form-label">Потребителско име</label>
                         <input type="text" class="form-control" id="username" name="username" required>
