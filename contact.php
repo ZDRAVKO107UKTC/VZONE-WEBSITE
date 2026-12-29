@@ -1,6 +1,6 @@
 <?php
-require_once "includes/db.php";
 session_start();
+require_once "INCLUDES/db.php";
 
 $success = false;
 
@@ -26,7 +26,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="CSS/style.css">
 </head>
 <body class="bg-light" style="font-family: 'Inter', sans-serif;">
 
@@ -58,6 +58,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <?php endif; ?>
 
             <form method="post" class="bg-white p-4 shadow-sm rounded">
+                <?= csrf_field() ?>
                 <div class="mb-3">
                     <label for="name" class="form-label">Вашето име</label>
                     <input type="text" name="name" id="name" class="form-control" required>

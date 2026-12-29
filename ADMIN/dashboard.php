@@ -5,7 +5,7 @@ if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] !== 'admin' && $_SESSION[
     exit;
 }
 
-require_once "../includes/db.php";
+require_once "../INCLUDES/db.php";
 
 $menu_items = $conn->query("SELECT * FROM menu_items ORDER BY id DESC");
 $employees = $conn->query("SELECT * FROM users WHERE role IN ('admin', 'employee') ORDER BY id DESC");
@@ -20,7 +20,7 @@ $messages = $conn->query("SELECT * FROM messages ORDER BY sent_at DESC");
     <title>Админ Панел</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../CSS/style.css">
     <style>
         .tab-content { display: none; }
         .tab-content.active { display: block; }
@@ -62,7 +62,11 @@ $messages = $conn->query("SELECT * FROM messages ORDER BY sent_at DESC");
                         <td><?= $row['is_featured'] ? 'Да' : 'Не' ?></td>
                         <td>
                             <a href="edit_item.php?id=<?= $row['id'] ?>" class="btn btn-sm btn-warning">Редакция</a>
-                            <a href="delete_item.php?id=<?= $row['id'] ?>" class="btn btn-sm btn-danger" onclick="return confirm('Сигурни ли сте?')">Изтрий</a>
+                            <form action="delete_item.php" method="post" class="d-inline" onsubmit="return confirm('Сигурни ли сте?')">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="id" value="<?= $row['id'] ?>">
+                                <button type="submit" class="btn btn-sm btn-danger">Изтрий</button>
+                            </form>
                         </td>
                     </tr>
                     <?php endwhile; ?>
@@ -88,7 +92,11 @@ $messages = $conn->query("SELECT * FROM messages ORDER BY sent_at DESC");
                         <td><?= htmlspecialchars($row['role']) ?></td>
                         <td>
                             <a href="edit_employee.php?id=<?= $row['id'] ?>" class="btn btn-sm btn-warning">Редакция</a>
-                            <a href="delete_employee.php?id=<?= $row['id'] ?>" class="btn btn-sm btn-danger" onclick="return confirm('Изтриване на служител?')">Изтрий</a>
+                            <form action="delete_employee.php" method="post" class="d-inline" onsubmit="return confirm('Изтриване на служител?')">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="id" value="<?= $row['id'] ?>">
+                                <button type="submit" class="btn btn-sm btn-danger">Изтрий</button>
+                            </form>
                         </td>
                     </tr>
                     <?php endwhile; ?>
@@ -117,9 +125,9 @@ $messages = $conn->query("SELECT * FROM messages ORDER BY sent_at DESC");
             SELECT m.name, oi.quantity 
             FROM order_items oi
             JOIN menu_items m ON oi.menu_item_id = m.id
-            WHERE oi.order_id = $order_id
+            WHERE oi.order_id = ?
         ";
-        $items_result = $conn->query($items_sql);
+        $items_result = $conn->execute_query($items_sql, [$order_id]);
         while ($item = $items_result->fetch_assoc()):
     ?>
         <li><?= htmlspecialchars($item['name']) ?> × <?= $item['quantity'] ?></li>
@@ -152,7 +160,11 @@ $messages = $conn->query("SELECT * FROM messages ORDER BY sent_at DESC");
                         <td><?= htmlspecialchars($row['message']) ?></td>
                         <td><?= $row['sent_at'] ?></td>
                         <td>
-                            <a href="delete_message.php?id=<?= $row['id'] ?>" class="btn btn-sm btn-danger" onclick="return confirm('Изтриване на съобщение?')">Изтрий</a>
+                            <form action="delete_message.php" method="post" class="d-inline" onsubmit="return confirm('Изтриване на съобщение?')">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="id" value="<?= $row['id'] ?>">
+                                <button type="submit" class="btn btn-sm btn-danger">Изтрий</button>
+                            </form>
                         </td>
                     </tr>
                     <?php endwhile; ?>

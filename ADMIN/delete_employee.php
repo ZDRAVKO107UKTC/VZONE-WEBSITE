@@ -5,10 +5,10 @@ if (!isset($_SESSION["user_id"]) || $_SESSION["role"] !== 'admin') {
     exit;
 }
 
-require_once "../includes/db.php";
+require_once "../INCLUDES/db.php";
 
-if (isset($_GET["id"])) {
-    $id = intval($_GET["id"]);
+if (isset($_POST["id"])) {
+    $id = intval($_POST["id"]);
 
     // Optional: Prevent admin from deleting themselves
     if ($id == $_SESSION["user_id"]) {

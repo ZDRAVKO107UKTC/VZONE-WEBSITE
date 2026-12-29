@@ -1,49 +1,24 @@
 <?php
-include "../includes/db.php";
+session_start();
+if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] !== 'admin' && $_SESSION["role"] !== 'employee')) {
+    header("Location: ../login.php");
+    exit;
+}
+
+require_once "../INCLUDES/db.php";
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $name = $_POST['name'];
-    $description = $_POST['description'];
-    $price = $_POST['price'];
+    $newImageName = save_image($_FILES['image'] ?? null);
 
-    $image = $_FILES['image'];
-    $imageName = $image['name'];
-    $imageTmpName = $image['tmp_name'];
-    $imageSize = $image['size'];
-    $imageError = $image['error'];
-
-    $imageExt = explode('.', $imageName);
-    $imageActualExt = strtolower(end($imageExt));
-    $allowed = array('jpg', 'jpeg', 'png', 'gif');
-
-    if (in_array($imageActualExt, $allowed)) {
-        if ($imageError === 0) {
-            if ($imageSize < 5000000) {
-                $newImageName = uniqid('', true) . "." . $imageActualExt;
-                $imageDestination = 'uploads/' . $newImageName;
-                move_uploaded_file($imageTmpName, $imageDestination);
-
-                $stmt = $conn->prepare("INSERT INTO menu_items (name, description, price, image) VALUES (?, ?, ?, ?)");
-                $stmt->bind_param("ssds", $name, $description, $price, $newImageName);
-
-                if ($stmt->execute()) {
-                    header("Location: dashboard.php?upload=success");
-                    exit;
-                } else {
-                    $error = "Грешка при запис в базата данни.";
-                }
-                $stmt->close();
-            } else {
-                $error = "Файлът е твърде голям!";
-            }
-        } else {
-            $error = "Грешка при качването на файла!";
-        }
-    } else {
-        $error = "Позволени са само JPG, PNG, JPEG и GIF!";
+    if ($newImageName) {
+        $conn->execute_query(
+            "INSERT INTO menu_items (name, description, price, image) VALUES (?, ?, ?, ?)",
+            [trim($_POST['name']), trim($_POST['description']), (float)$_POST['price'], $newImageName]
+        );
+        header("Location: dashboard.php?upload=success");
+        exit;
     }
-
-    $conn->close();
+    $error = "Позволени са само JPG, PNG, JPEG и GIF до 5 MB!";
 }
 ?>
 
@@ -53,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     <meta charset="UTF-8">
     <title>Добавяне на ястие</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../CSS/style.css">
 </head>
 <body class="bg-light" style="font-family: 'Inter', sans-serif;">
 
@@ -65,6 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     <?php endif; ?>
 
     <form action="add_item.php" method="POST" enctype="multipart/form-data" class="bg-white p-4 shadow-sm rounded">
+        <?= csrf_field() ?>
         <div class="mb-3">
             <label for="name" class="form-label">Име на ястието</label>
             <input type="text" name="name" id="name" class="form-control" required>

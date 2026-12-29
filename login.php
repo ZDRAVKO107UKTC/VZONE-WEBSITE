@@ -1,6 +1,6 @@
 <?php
-require_once "includes/db.php";
 session_start();
+require_once "INCLUDES/db.php";
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $username = trim($_POST["username"]);
@@ -13,14 +13,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     if ($stmt->fetch()) {
         if (password_verify($password, $hashed_password)) {
+            session_regenerate_id(true);
             $_SESSION["user_id"] = $id;
             $_SESSION["username"] = $username;
             $_SESSION["role"] = $role;
 
             if ($role === "admin") {
-                header("Location: admin/dashboard.php");
+                header("Location: ADMIN/dashboard.php");
             } elseif ($role === "employee") {
-                header("Location: employee/employee_dashboard.php");
+                header("Location: EMPLOYEE/employee_dashboard.php");
             } else {
                 header("Location: index.php");
             }
@@ -59,6 +60,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <?php endif; ?>
 
                 <form method="post" class="needs-validation" novalidate>
+                    <?= csrf_field() ?>
                     <div class="mb-3">
                         <label for="username" class="form-label">Потребителско име</label>
                         <input type="text" name="username" id="username" class="form-control" required>

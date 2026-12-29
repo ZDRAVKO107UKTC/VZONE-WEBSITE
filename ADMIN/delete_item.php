@@ -5,13 +5,13 @@ if (!isset($_SESSION["user_id"]) || $_SESSION["role"] !== 'admin') {
     exit;
 }
 
-require_once "../includes/db.php";
+require_once "../INCLUDES/db.php";
 
-if (isset($_GET["id"]) && is_numeric($_GET["id"])) {
-    $id = intval($_GET["id"]);
+if (isset($_POST["id"]) && is_numeric($_POST["id"])) {
+    $id = intval($_POST["id"]);
 
     // Изтриване от order_items първо (ако има поръчки с това ястие)
-    $conn->query("DELETE FROM order_items WHERE menu_item_id = $id");
+    $conn->execute_query("DELETE FROM order_items WHERE menu_item_id = ?", [$id]);
 
     // След това изтриване от menu_items
     $stmt = $conn->prepare("DELETE FROM menu_items WHERE id = ?");

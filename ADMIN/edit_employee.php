@@ -5,7 +5,7 @@ if (!isset($_SESSION["user_id"]) || $_SESSION["role"] !== 'admin') {
     exit;
 }
 
-require_once "../includes/db.php";
+require_once "../INCLUDES/db.php";
 
 if (!isset($_GET['id'])) {
     header("Location: dashboard.php");
@@ -41,9 +41,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     if (empty($errors)) {
         $stmt = $conn->prepare("UPDATE users SET username = ?, email = ?, role = ? WHERE id = ?");
         $stmt->bind_param("sssi", $username, $email, $role, $id);
-        $stmt->execute();
-        header("Location: dashboard.php");
-        exit;
+        try {
+            $stmt->execute();
+            header("Location: dashboard.php");
+            exit;
+        } catch (mysqli_sql_exception $e) {
+            if ($e->getCode() !== 1062) {
+                throw $e;
+            }
+            $errors[] = "Потребител с това име вече съществува.";
+        }
     }
 }
 ?>
@@ -54,7 +61,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <meta charset="UTF-8">
     <title>Редакция на служител</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../CSS/style.css">
 </head>
 <body class="bg-light" style="font-family: 'Inter', sans-serif;">
 
@@ -72,6 +79,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <?php endif; ?>
 
     <form method="post" class="bg-white p-4 rounded shadow-sm">
+        <?= csrf_field() ?>
         <div class="mb-3">
             <label for="username" class="form-label">Потребителско име</label>
             <input type="text" name="username" id="username" value="<?= htmlspecialchars($username) ?>" class="form-control" required>
